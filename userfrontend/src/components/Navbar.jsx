@@ -104,8 +104,16 @@ const Navbar = () => {
           </ul>
         </div>
 
-        {/* Sağ Taraf: Sadece Dark Mode (Favoriler kaldırıldı) */}
-        <div className="d-flex align-items-center">
+        {/* Sağ Taraf: Favoriler ve Dark Mode */}
+        <div className="d-flex align-items-center gap-2">
+          <Link 
+            to="/favoriler" 
+            className={`btn rounded-circle shadow-sm d-flex align-items-center justify-content-center ${mode === 'dark' ? 'btn-light text-danger' : 'btn-dark text-danger'}`}
+            style={{ width: "40px", height: "40px" }}
+            title="Favoriler"
+          >
+            <i className="bi bi-heart-fill"></i>
+          </Link>
           <button 
             onClick={() => dispatch(toggleTheme())} 
             className={`btn rounded-circle shadow-sm d-flex align-items-center justify-content-center ${mode === 'dark' ? 'btn-light text-dark' : 'btn-dark text-light'}`}

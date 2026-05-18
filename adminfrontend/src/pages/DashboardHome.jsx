@@ -5,6 +5,7 @@ import { getPersonel } from "../redux/personelSlice";
 import { getMesajlar } from "../redux/mesajSlice";
 import { useNavigate } from "react-router-dom";
 import api from "../api";
+import StatCard from "../components/Common/StatCard";
 
 function DashboardHome() {
   const dispatch = useDispatch();
@@ -75,23 +76,14 @@ function DashboardHome() {
       
       <div className="row g-4 mb-5">
         {stats.map((item, index) => (
-          <div className="col-md-3 col-sm-6" key={index}>
-            <div 
-              className={`card border-0 shadow-sm text-white ${item.color}`} 
-              style={{ cursor: "pointer", transition: "0.3s", borderRadius: "15px" }}
-              onClick={() => navigate(item.link)}
-              onMouseOver={(e) => e.currentTarget.style.transform = "translateY(-5px)"}
-              onMouseOut={(e) => e.currentTarget.style.transform = "translateY(0)"}
-            >
-              <div className="card-body d-flex align-items-center p-4">
-                <div className="flex-grow-1">
-                  <h6 className="text-uppercase mb-1" style={{ fontSize: "0.8rem", opacity: 0.8 }}>{item.title}</h6>
-                  <h2 className="fw-bold mb-0">{item.count}</h2>
-                </div>
-                <i className={`bi ${item.icon}`} style={{ fontSize: "2.5rem", opacity: 0.5 }}></i>
-              </div>
-            </div>
-          </div>
+          <StatCard 
+            key={index}
+            title={item.title}
+            count={item.count}
+            icon={item.icon}
+            color={item.color}
+            onClick={() => navigate(item.link)}
+          />
         ))}
       </div>
 

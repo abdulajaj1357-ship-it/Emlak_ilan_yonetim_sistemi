@@ -26,7 +26,7 @@ router.post("/",async (req, res) => {
 //localhost:5000/api/mesaj/
 router.get("/",verifyJWT, async (req, res) => {
   try {
-    const Mesajlar = await Mesaj.find();
+    const Mesajlar = await Mesaj.find({ isDeleted: false });
     res.status(200).json(Mesajlar);
   } catch (error) {
     res.status(500).json({error:"Sunucu İç Hatası"});
@@ -60,7 +60,8 @@ router.delete("/:id",verifyJWT, async(req, res) => {
         if(!silinecekMesaj){
             return res.status(404).json({ error: "mesaj bulunmadi" });
         }
-        await Mesaj.findByIdAndDelete(id);
+        silinecekMesaj.isDeleted = true;
+        await silinecekMesaj.save();
         
         if (req.adminData) {
             await logAction(req.adminData._id, req.adminData.Admin_Adi, "Mesaj Silindi", `Silinen Mesaj ID: ${id}`, req.ip);

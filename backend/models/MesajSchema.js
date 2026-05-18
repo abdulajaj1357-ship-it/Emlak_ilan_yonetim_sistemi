@@ -6,6 +6,7 @@ const MesajSchema = new mongoose.Schema(
     telefon: String,
     eposta: String,
     mesaj: { type: String, required: true },
+    isDeleted: { type: Boolean, default: false },
   },
   { timestamps: true },
 );

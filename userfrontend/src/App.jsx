@@ -16,6 +16,7 @@ import Ekip from "./pages/Ekip";
 import IlanDetail from "./pages/IlanDetail";
 import Iletisim from "./pages/Iletisim";
 import Hakkimizda from "./pages/Hakkimizda";
+import Favoriler from "./pages/Favoriler";
 
 function App() {
   const dispatch = useDispatch();
@@ -46,6 +47,7 @@ function App() {
           <Route path="/ekibimiz" element={<Ekip />} />
           <Route path="/hakkimizda" element={<Hakkimizda />} />
           <Route path="/iletisim" element={<Iletisim />} />
+          <Route path="/favoriler" element={<Favoriler />} />
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
         <Footer />

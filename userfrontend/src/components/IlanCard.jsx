@@ -1,6 +1,30 @@
 import { Link } from "react-router-dom";
+import { useState, useEffect } from "react";
 
 const IlanCard = ({ ilan }) => {
+  const [isFavorite, setIsFavorite] = useState(false);
+
+  useEffect(() => {
+    const favoriler = JSON.parse(localStorage.getItem('favoriler')) || [];
+    const varMi = favoriler.find(f => f._id === ilan._id);
+    if(varMi) setIsFavorite(true);
+  }, [ilan._id]);
+
+  const toggleFavorite = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    let favoriler = JSON.parse(localStorage.getItem('favoriler')) || [];
+    if(isFavorite) {
+      favoriler = favoriler.filter(f => f._id !== ilan._id);
+      setIsFavorite(false);
+    } else {
+      favoriler.push(ilan);
+      setIsFavorite(true);
+    }
+    localStorage.setItem('favoriler', JSON.stringify(favoriler));
+    window.dispatchEvent(new Event('favorilerUpdated'));
+  };
   const getImageUrl = (path) => {
     if (!path) return "/placeholder.svg";
     const normalized = path.replace(/\\/g, '/');
@@ -15,7 +39,14 @@ const IlanCard = ({ ilan }) => {
 
   return (
     <div className="card h-100 theme-card position-relative border-0 shadow-sm" aria-hidden="true">
-
+      <button 
+        onClick={toggleFavorite}
+        className="position-absolute top-0 end-0 m-3 btn btn-light rounded-circle shadow-sm d-flex align-items-center justify-content-center"
+        style={{ width: "38px", height: "38px", zIndex: 10, border: "none", backgroundColor: "rgba(255, 255, 255, 0.9)" }}
+        title={isFavorite ? "Favorilerden Çıkar" : "Favorilere Ekle"}
+      >
+        <i className={`bi ${isFavorite ? "bi-heart-fill text-danger fs-5" : "bi-heart text-danger fs-5"}`}></i>
+      </button>
 
       <Link to={`/ilan/${ilan._id}`} className="text-decoration-none">
         <div className="ratio ratio-4x3 bg-light border-bottom border-light-subtle rounded-top overflow-hidden ilan-img-wrapper">

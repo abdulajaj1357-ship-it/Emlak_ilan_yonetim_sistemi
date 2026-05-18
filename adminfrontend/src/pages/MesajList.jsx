@@ -2,6 +2,8 @@ import { useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { getMesajlar, deleteMesaj } from "../redux/mesajSlice";
 import { useNavigate } from "react-router-dom";
+import PageHeader from "../components/Common/PageHeader";
+import DataTable from "../components/Common/DataTable";
 
 function MesajList() {
   const dispatch = useDispatch();
@@ -18,46 +20,38 @@ function MesajList() {
     }
   };
 
-  return (
-    <div className="container mt-4 text-ar">
-      <h3 className="fw-bold mb-4">Gelen Mesajlar</h3>
-      
-      <div className="card border-0 shadow-sm">
-        <div className="table-responsive">
-          <table className="table table-hover align-middle mb-0 text-center">
-            <thead className="bg-light">
-              <tr>
-                <th>Gönderen</th>
-                <th>E-posta</th>
-                <th>Telefon</th>
-                <th>Tarih</th>
-                <th>İşlemler</th>
-              </tr>
-            </thead>
-            <tbody>
-              {mesajlar.map((m) => (
-                <tr 
-                  key={m._id} 
-                  onClick={() => navigate(`/dashboard/mesajlar/${m._id}`)} 
-                  style={{ cursor: "pointer" }}
-                >
-                  <td className="fw-bold">{m.adSoyad}</td>
-                  <td>{m.eposta}</td>
-                  <td>{m.telefon}</td>
-                  <td>{new Date(m.createdAt).toLocaleDateString("tr-TR")}</td>
-                  <td>
-                    <div onClick={(e) => e.stopPropagation()}>
-                      <button onClick={() => handleDelete(m._id)} className="btn btn-outline-danger btn-sm">
-                        Sil
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+  const columns = [
+    {
+      header: "Gönderen",
+      render: (m) => <div className="fw-bold">{m.adSoyad}</div>
+    },
+    { header: "E-posta", key: "eposta" },
+    { header: "Telefon", key: "telefon" },
+    {
+      header: "Tarih",
+      render: (m) => new Date(m.createdAt).toLocaleDateString("tr-TR")
+    },
+    {
+      header: "İşlemler",
+      render: (m) => (
+        <div onClick={(e) => e.stopPropagation()}>
+          <button onClick={() => handleDelete(m._id)} className="btn btn-outline-danger btn-sm">
+            Sil
+          </button>
         </div>
-      </div>
+      )
+    }
+  ];
+
+  return (
+    <div className="container mt-4">
+      <PageHeader title="Gelen Mesajlar" />
+      
+      <DataTable 
+        columns={columns} 
+        data={mesajlar} 
+        onRowClick={(m) => navigate(`/dashboard/mesajlar/${m._id}`)} 
+      />
     </div>
   );
 }

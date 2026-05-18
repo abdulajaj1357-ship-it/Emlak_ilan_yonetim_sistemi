@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { getIlanlar, deleteIlan } from "../redux/ilanSlice";
 import { Link, useNavigate } from "react-router-dom"; // أضفنا useNavigate هنا // [تم التعديل]
+import PageHeader from "../components/Common/PageHeader";
+import DataTable from "../components/Common/DataTable";
 
 function IlanList() {
   const dispatch = useDispatch();
@@ -34,12 +36,66 @@ function IlanList() {
     }
   };
 
+  const columns = [
+    {
+      header: "Resim",
+      style: { width: "170px" },
+      render: (ilan) => (
+        ilan.resimler && ilan.resimler.length > 0 ? (
+          <img 
+            src={`http://localhost:5000${ilan.resimler[0]}`} 
+            alt="ilan" 
+            style={{ width: "150px", height: "100px", objectFit: "cover", borderRadius: "8px" }}
+          />
+        ) : (
+          <div className="bg-secondary text-white d-flex align-items-center justify-content-center" style={{ width: "150px", height: "100px", borderRadius: "8px" }}>No Img</div>
+        )
+      )
+    },
+    {
+      header: "Başlık",
+      render: (ilan) => <div className="fw-bold">{ilan.baslik}</div>
+    },
+    {
+      header: "Tür / Tip",
+      render: (ilan) => (
+        <>
+          <span className={`badge ${ilan.ilanTuru === 'satılık' ? 'bg-success' : 'bg-primary'}`}>{ilan.ilanTuru}</span>
+          <span className="badge bg-dark ms-1">{ilan.emlakTipi}</span>
+        </>
+      )
+    },
+    {
+      header: "Oda",
+      render: (ilan) => <div className="fw-bold">{ilan.odaSayisi || "-"}</div>
+    },
+    {
+      header: "Fiyat",
+      render: (ilan) => <div className="text-danger fw-bold">{ilan.fiyat?.toLocaleString()} ₺</div>
+    },
+    {
+      header: "Konum",
+      render: (ilan) => <div>{ilan.sehir} / {ilan.ilce}</div>
+    },
+    {
+      header: "İşlemler",
+      className: "text-center",
+      render: (ilan) => (
+        <div onClick={(e) => e.stopPropagation()} className="d-inline-block">
+          <Link to={`/dashboard/ilanlar/${ilan._id}`} className="btn btn-outline-primary btn-sm me-1">Düzenle</Link>
+          <button onClick={() => handleDelete(ilan._id)} className="btn btn-outline-danger btn-sm">Sil</button>
+        </div>
+      )
+    }
+  ];
+
   return (
     <div className="container mt-4">
-      <div className="d-flex justify-content-between align-items-center mb-4">
-        <h3 className="fw-bold">İlan Listesi</h3>
-        <Link to="/dashboard/ilanlar/add" className="btn btn-danger">+ Yeni İlan</Link>
-      </div>
+      <PageHeader 
+        title="İlan Listesi" 
+        btnText="Yeni İlan" 
+        btnLink="/dashboard/ilanlar/add" 
+      />
 
       <div className="card p-3 border-0 shadow-sm mb-3">
         <div className="row g-2">
@@ -89,60 +145,11 @@ function IlanList() {
         </div>
       </div>
 
-      <div className="card border-0 shadow-sm">
-        <div className="table-responsive">
-          <table className="table table-hover align-middle mb-0">
-            <thead className="bg-light">
-              <tr>
-                <th style={{ width: "170px" }}>Resim</th>
-                <th>Başlık</th>
-                <th>Tür / Tip</th>
-                <th>Oda</th>
-                <th>Fiyat</th>
-                <th>Konum</th>
-                <th className="text-center">İşlemler</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtrelenmişIlanlar.map((ilan) => (
-                // أضفنا onClick للسطر بالكامل وجعلنا الماوس يتغير لشكل اليد // [تم التعديل]
-                <tr 
-                  key={ilan._id} 
-                  onClick={() => navigate(`/dashboard/ilanlar/${ilan._id}`)} 
-                  style={{ cursor: "pointer" }}
-                >
-                  <td>
-                    {ilan.resimler && ilan.resimler.length > 0 ? (
-                      <img 
-                        src={`http://localhost:5000${ilan.resimler[0]}`} 
-                        alt="ilan" 
-                        style={{ width: "150px", height: "100px", objectFit: "cover", borderRadius: "8px" }}
-                      />
-                    ) : (
-                      <div className="bg-secondary text-white d-flex align-items-center justify-content-center" style={{ width: "150px", height: "100px", borderRadius: "8px" }}>No Img</div>
-                    )}
-                  </td>
-                  <td><div className="fw-bold">{ilan.baslik}</div></td>
-                  <td>
-                    <span className={`badge ${ilan.ilanTuru === 'satılık' ? 'bg-success' : 'bg-primary'}`}>{ilan.ilanTuru}</span>
-                    <span className="badge bg-dark ms-1">{ilan.emlakTipi}</span>
-                  </td>
-                  <td><div className="fw-bold">{ilan.odaSayisi || "-"}</div></td>
-                  <td className="text-danger fw-bold">{ilan.fiyat?.toLocaleString()} ₺</td>
-                  <td>{ilan.sehir} / {ilan.ilce}</td>
-                  <td className="text-center">
-                    {/* استخدمنا e.stopPropagation() لمنع تداخل الضغط مع السطر بالكامل // [تم التعديل] */}
-                    <div onClick={(e) => e.stopPropagation()} className="d-inline-block">
-                        <Link to={`/dashboard/ilanlar/${ilan._id}`} className="btn btn-outline-primary btn-sm me-1">Düzenle</Link>
-                        <button onClick={() => handleDelete(ilan._id)} className="btn btn-outline-danger btn-sm">Sil</button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <DataTable 
+        columns={columns} 
+        data={filtrelenmişIlanlar} 
+        onRowClick={(ilan) => navigate(`/dashboard/ilanlar/${ilan._id}`)} 
+      />
     </div>
   );
 }
