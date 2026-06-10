@@ -42,14 +42,14 @@ function DashboardHome() {
       count: ilanlar.length,
       icon: "bi-house-door",
       color: "bg-primary",
-      link: "/dashboard/ilanlar/liste",
+      link: "/dashboard/ilanlar",
     },
     {
       title: "Ekip Üyeleri",
       count: ekip.length,
       icon: "bi-people",
       color: "bg-success",
-      link: "/dashboard/personel/liste",
+      link: "/dashboard/personel",
     },
     {
       title: "Gelen Mesajlar",
